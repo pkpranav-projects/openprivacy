@@ -1,0 +1,41 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="240"
+    android:viewportHeight="240">
+    <!-- Ribbon tail -->
+    <path
+        android:fillColor="#1A4196"
+        android:pathData="M120,148 C108,168 132,176 125,190 C123,194 127,196 130,191 C138,174 116,166 126,148 Z" />
+    <!-- Gold four-point star -->
+    <path
+        android:fillColor="#FFBD55"
+        android:pathData="M128,184 L131,191 L138,194 L131,197 L128,204 L125,197 L118,194 L125,191 Z" />
+    <!-- Left fin with signature notch -->
+    <path
+        android:fillColor="#2457C5"
+        android:pathData="M104,92 C72,76 42,88 36,110 C47,113 55,116 61,122 L57,129 L68,131 C78,140 94,142 110,136 Z" />
+    <!-- Right fin -->
+    <path
+        android:fillColor="#1A4196"
+        android:pathData="M136,92 C168,76 198,88 204,110 C189,122 174,136 130,136 Z" />
+    <!-- Body mantle -->
+    <path
+        android:fillColor="#2457C5"
+        android:pathData="M120,62 C142,62 154,82 151,108 C148,132 135,150 120,150 C105,150 92,132 89,108 C86,82 98,62 120,62 Z" />
+    <!-- Pale crescent belly -->
+    <path
+        android:fillColor="#DCE8FF"
+        android:pathData="M99,104 C107,95 133,95 141,104 C142,122 132,140 120,140 C108,140 98,122 99,104 Z" />
+    <!-- Oval eyes -->
+    <path
+        android:fillColor="#152942"
+        android:pathData="M106,102 A4,5.5 0 1,0 106,113 A4,5.5 0 1,0 106,102 Z M134,102 A4,5.5 0 1,0 134,113 A4,5.5 0 1,0 134,102 Z" />
+    <!-- Gentle smile -->
+    <path
+        android:fillColor="@android:color/transparent"
+        android:strokeColor="#152942"
+        android:strokeLineCap="round"
+        android:strokeWidth="3"
+        android:pathData="M113,121 Q120,127 127,121" />
+</vector>

@@ -1,0 +1,13 @@
+<resources>
+    <string name="app_name">Momentum</string>
+    <string name="widget_name">Momentum Daily Step</string>
+    <string name="widget_description">See your streak, Kite companion, and next small step right on your home screen.</string>
+    <string name="widget_compact_name">Momentum Compact</string>
+    <string name="widget_compact_description">Glanceable 2×2 streak count and next action shortcut.</string>
+    <string name="accessibility_service_label">Momentum Pause Assistance (Optional)</string>
+    <string name="accessibility_service_description">Optional deterministic pause helper. Checks foreground app identifiers only against groups you chose, discards unrelated identifiers, never reads screen text, passwords, or media, and can be turned off anytime.</string>
+    <string name="notif_channel_reminder_name">Daily small step reminder</string>
+    <string name="notif_channel_reminder_desc">Optional gentle reminder when today’s small step is still open.</string>
+    <string name="notif_channel_session_name">Focus &amp; break alerts</string>
+    <string name="notif_channel_session_desc">Approximate completion alerts for planned focus or break timers.</string>
+</resources>

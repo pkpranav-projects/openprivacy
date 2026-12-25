@@ -1,0 +1,17 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="72dp"
+    android:height="72dp"
+    android:viewportWidth="240"
+    android:viewportHeight="240">
+    <!-- Star trail constellation milestone pose -->
+    <path android:fillColor="#FFBD55" android:pathData="M120,16 L123,24 L131,27 L123,30 L120,38 L117,30 L109,27 L117,24 Z M38,60 L41,68 L49,71 L41,74 L38,82 L35,74 L27,71 L35,68 Z M202,52 L205.5,61.5 L215,65 L205.5,68.5 L202,78 L198.5,68.5 L189,65 L198.5,61.5 Z M44,158 L47,165 L54,168 L47,171 L44,178 L41,171 L34,168 L41,165 Z M198,150 L201,158 L209,161 L201,164 L198,172 L195,164 L187,161 L195,158 Z" />
+    <path android:fillColor="#1A4196" android:pathData="M120,150 C102,174 138,184 126,204 C123,210 130,212 134,205 C146,180 116,170 128,150 Z" />
+    <path android:fillColor="#FFBD55" android:pathData="M130,194 L134,203 L143,207 L134,211 L130,220 L126,211 L117,207 L126,203 Z" />
+    <path android:fillColor="#2457C5" android:pathData="M104,82 C62,56 20,68 12,94 C26,100 38,106 46,114 L40,122 L54,124 C68,138 90,144 110,138 Z" />
+    <path android:fillColor="#1A4196" android:pathData="M136,82 C178,56 220,68 228,94 C208,112 188,136 130,138 Z" />
+    <path android:fillColor="#2457C5" android:pathData="M120,48 C146,48 160,70 157,102 C154,132 138,154 120,154 C102,154 86,132 83,102 C80,70 94,48 120,48 Z" />
+    <path android:fillColor="#DCE8FF" android:pathData="M94,98 C104,86 136,86 146,98 C148,120 136,142 120,142 C104,142 92,120 94,98 Z" />
+    <path android:fillColor="#152942" android:pathData="M105,95 A5,7 0 1,0 105,109 A5,7 0 1,0 105,95 Z M135,95 A5,7 0 1,0 135,109 A5,7 0 1,0 135,95 Z" />
+    <path android:fillColor="#FFFFFF" android:pathData="M103.5,97 A2,2 0 1,0 103.5,101 A2,2 0 1,0 103.5,97 Z M133.5,97 A2,2 0 1,0 133.5,101 A2,2 0 1,0 133.5,97 Z" />
+    <path android:fillColor="@android:color/transparent" android:strokeColor="#152942" android:strokeLineCap="round" android:strokeWidth="3.8" android:pathData="M111,116 Q120,127 129,116" />
+</vector>

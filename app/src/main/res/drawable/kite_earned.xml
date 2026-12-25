@@ -1,0 +1,17 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="72dp"
+    android:height="72dp"
+    android:viewportWidth="240"
+    android:viewportHeight="240">
+    <!-- Celebratory lifted wings & gold star -->
+    <path android:fillColor="#FFBD55" android:pathData="M42,50 L45,58 L53,61 L45,64 L42,72 L39,64 L31,61 L39,58 Z M196,42 L199,51 L208,54 L199,57 L196,66 L193,57 L184,54 L193,51 Z" />
+    <path android:fillColor="#1A4196" android:pathData="M120,148 C102,174 138,184 126,204 C123,210 130,212 134,205 C146,180 116,170 128,148 Z" />
+    <path android:fillColor="#FFBD55" android:pathData="M130,194 L134,203 L143,207 L134,211 L130,220 L126,211 L117,207 L126,203 Z" />
+    <path android:fillColor="#2457C5" android:pathData="M104,80 C62,54 20,66 12,92 C26,98 38,104 46,112 L40,120 L54,122 C68,136 90,142 110,136 Z" />
+    <path android:fillColor="#1A4196" android:pathData="M136,80 C178,54 220,66 228,92 C208,110 188,134 130,136 Z" />
+    <path android:fillColor="#2457C5" android:pathData="M120,46 C146,46 160,68 157,100 C154,130 138,152 120,152 C102,152 86,130 83,100 C80,68 94,46 120,46 Z" />
+    <path android:fillColor="#DCE8FF" android:pathData="M94,96 C104,84 136,84 146,96 C148,118 136,140 120,140 C104,140 92,118 94,96 Z" />
+    <path android:fillColor="#152942" android:pathData="M105,93 A5,7 0 1,0 105,107 A5,7 0 1,0 105,93 Z M135,93 A5,7 0 1,0 135,107 A5,7 0 1,0 135,93 Z" />
+    <path android:fillColor="#FFFFFF" android:pathData="M103.5,95 A2,2 0 1,0 103.5,99 A2,2 0 1,0 103.5,95 Z M133.5,95 A2,2 0 1,0 133.5,99 A2,2 0 1,0 133.5,95 Z" />
+    <path android:fillColor="@android:color/transparent" android:strokeColor="#152942" android:strokeLineCap="round" android:strokeWidth="3.8" android:pathData="M111,115 Q120,126 129,115" />
+</vector>

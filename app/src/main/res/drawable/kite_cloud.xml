@@ -1,0 +1,14 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="72dp"
+    android:height="72dp"
+    android:viewportWidth="240"
+    android:viewportHeight="240">
+    <!-- Soft protective cloud behind Kite -->
+    <path android:fillColor="#DCE8FF" android:pathData="M62,158 C48,158 38,148 38,136 C38,125 46,116 58,115 C64,101 78,92 94,92 C104,80 120,76 134,82 C146,82 158,90 162,102 C176,102 188,114 188,129 C188,145 176,158 160,158 Z" />
+    <path android:fillColor="#2457C5" android:pathData="M104,96 C70,80 34,92 26,114 C38,117 48,121 54,127 L49,134 L62,136 C74,146 92,148 110,142 Z" />
+    <path android:fillColor="#1A4196" android:pathData="M136,96 C170,80 206,92 214,114 C196,126 178,142 130,142 Z" />
+    <path android:fillColor="#2457C5" android:pathData="M120,66 C142,66 154,84 151,110 C148,134 134,150 120,150 C106,150 92,134 89,110 C86,84 98,66 120,66 Z" />
+    <path android:fillColor="#DCE8FF" android:pathData="M98,106 C106,96 134,96 142,106 C144,124 134,140 120,140 C106,140 96,124 98,106 Z" />
+    <path android:fillColor="#152942" android:pathData="M107,104 A4.5,6 0 1,0 107,116 A4.5,6 0 1,0 107,104 Z M133,104 A4.5,6 0 1,0 133,116 A4.5,6 0 1,0 133,104 Z" />
+    <path android:fillColor="#FFBD55" android:pathData="M120,174 L123,181 L130,184 L123,187 L120,194 L117,187 L110,184 L117,181 Z" />
+</vector>

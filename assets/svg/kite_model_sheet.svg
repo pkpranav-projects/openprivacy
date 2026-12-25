@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 520" width="960" height="520">
+  <title>Kite — Momentum Sky Manta Model Sheet</title>
+  <desc>Original geometric vector construction for Kite: broad cobalt wings, signature asymmetrical notch on left fin, icy-blue crescent belly, dark oval eyes, ribbon tail tipped with a warm gold four-point star.</desc>
+  <rect width="960" height="520" fill="#F6F8FD"/>
+  <text x="36" y="42" font-family="sans-serif" font-size="22" font-weight="600" fill="#152942">Kite • Model Sheet (Original Sky Manta Companion)</text>
+  <text x="36" y="66" font-family="sans-serif" font-size="13" fill="#485D77">Asymmetrical left-fin notch · Pale crescent belly · Oval eyes · Ribbon tail + gold 4-point star</text>
+
+  <!-- Hero 3/4 View with named editable layers -->
+  <g id="hero_three_quarter" transform="translate(80, 110)">
+    <g id="shadow">
+      <ellipse cx="140" cy="235" rx="76" ry="12" fill="#2457C5" opacity="0.12"/>
+    </g>
+    <g id="tail">
+      <path d="M 140 165 C 122 194, 154 206, 146 226 C 143 233, 149 235, 152 228 C 164 204, 134 192, 148 165 Z" fill="#1A4196"/>
+    </g>
+    <g id="star" transform="translate(150,231)">
+      <path d="M 0 -13 L 3.8 -3.8 L 13 0 L 3.8 3.8 L 0 13 L -3.8 3.8 L -13 0 L -3.8 -3.8 Z" fill="#FFBD55"/>
+    </g>
+    <g id="left_fin">
+      <!-- Signature asymmetrical notch on outer trailing edge -->
+      <path d="M 122 92 C 74 72, 24 88, 12 118 C 28 122, 42 128, 52 138 L 46 146 L 62 148 C 78 162, 104 166, 128 156 Z" fill="#2457C5"/>
+    </g>
+    <g id="right_fin">
+      <path d="M 158 92 C 206 72, 256 88, 268 118 C 246 132, 224 156, 152 156 Z" fill="#1A4196"/>
+    </g>
+    <g id="body">
+      <path d="M 140 52 C 168 52, 186 78, 182 116 C 178 148, 160 172, 140 172 C 120 172, 102 148, 98 116 C 94 78, 112 52, 140 52 Z" fill="#2457C5"/>
+    </g>
+    <g id="belly">
+      <path d="M 110 108 C 120 96, 160 96, 170 108 C 172 134, 158 158, 140 158 C 122 158, 108 134, 110 108 Z" fill="#DCE8FF"/>
+    </g>
+    <g id="face">
+      <path d="M 131 128 Q 140 135 149 128" fill="none" stroke="#152942" stroke-width="3.5" stroke-linecap="round"/>
+    </g>
+    <g id="eyes">
+      <ellipse cx="122" cy="111" rx="6" ry="8" fill="#152942"/>
+      <ellipse cx="158" cy="111" rx="6" ry="8" fill="#152942"/>
+      <circle cx="120" cy="108" r="2.2" fill="#FFFFFF"/>
+      <circle cx="156" cy="108" r="2.2" fill="#FFFFFF"/>
+    </g>
+  </g>
+  <text x="150" y="388" font-family="sans-serif" font-size="13" fill="#485D77">3/4 Hero (Layered)</text>
+
+  <!-- Silhouette at 36 dp scale check -->
+  <g transform="translate(460, 170) scale(0.38)">
+    <path d="M 122 92 C 74 72, 24 88, 12 118 C 28 122, 42 128, 52 138 L 46 146 L 62 148 C 78 162, 104 166, 128 156 L 140 172 L 152 156 C 224 156, 246 132, 268 118 C 256 88, 206 72, 158 92 C 154 65, 148 52, 140 52 C 132 52, 126 65, 122 92 Z" fill="#152942"/>
+    <path d="M 150 218 L 154 227 L 163 231 L 154 235 L 150 244 L 146 235 L 137 231 L 146 227 Z" fill="#FFBD55"/>
+  </g>
+  <text x="456" y="295" font-family="sans-serif" font-size="13" fill="#485D77">Silhouette check (~36 dp)</text>
+
+  <!-- Palette Swatches -->
+  <g transform="translate(450, 340)">
+    <rect x="0" y="0" width="44" height="44" rx="10" fill="#F6F8FD" stroke="#CBD5E6"/>
+    <rect x="58" y="0" width="44" height="44" rx="10" fill="#2457C5"/>
+    <rect x="116" y="0" width="44" height="44" rx="10" fill="#1A4196"/>
+    <rect x="174" y="0" width="44" height="44" rx="10" fill="#DCE8FF"/>
+    <rect x="232" y="0" width="44" height="44" rx="10" fill="#FFBD55"/>
+    <rect x="290" y="0" width="44" height="44" rx="10" fill="#152942"/>
+    <rect x="348" y="0" width="44" height="44" rx="10" fill="#0E192A"/>
+    <text x="0" y="64" font-family="monospace" font-size="10" fill="#485D77">#F6F8FD  #2457C5  #1A4196  #DCE8FF  #FFBD55  #152942  #0E192A</text>
+  </g>
+</svg>

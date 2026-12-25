@@ -1,0 +1,15 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="72dp"
+    android:height="72dp"
+    android:viewportWidth="240"
+    android:viewportHeight="240">
+    <!-- Steady glide forward for active session -->
+    <path android:fillColor="#1A4196" android:pathData="M114,146 C96,170 116,186 106,204 C103,209 109,211 113,205 C126,184 106,168 122,146 Z" />
+    <path android:fillColor="#FFBD55" android:pathData="M110,196 L113,203 L120,206 L113,209 L110,216 L107,209 L100,206 L107,203 Z" />
+    <path android:fillColor="#2457C5" android:pathData="M104,84 C60,68 20,86 14,114 C28,117 40,121 48,128 L42,136 L56,138 C70,148 92,148 110,140 Z" />
+    <path android:fillColor="#1A4196" android:pathData="M136,80 C178,56 218,68 228,94 C208,112 188,136 130,138 Z" />
+    <path android:fillColor="#2457C5" android:pathData="M122,48 C148,50 162,74 156,106 C150,134 134,154 118,152 C100,150 86,128 84,98 C82,68 96,46 122,48 Z" />
+    <path android:fillColor="#DCE8FF" android:pathData="M96,98 C106,86 138,88 146,100 C146,122 134,142 118,140 C102,138 92,118 96,98 Z" />
+    <path android:fillColor="#152942" android:pathData="M107,95 A5,6.8 0 1,0 107,108.6 A5,6.8 0 1,0 107,95 Z M136,96 A5,6.8 0 1,0 136,109.6 A5,6.8 0 1,0 136,96 Z" />
+    <path android:fillColor="@android:color/transparent" android:strokeColor="#152942" android:strokeLineCap="round" android:strokeWidth="3.5" android:pathData="M114,117 Q122,122 129,117" />
+</vector>

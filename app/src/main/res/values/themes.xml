@@ -1,0 +1,12 @@
+<resources>
+    <style name="Theme.Momentum" parent="android:Theme.Material.Light.NoActionBar">
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
+    </style>
+
+    <style name="Theme.Momentum.Starting" parent="Theme.SplashScreen">
+        <item name="windowSplashScreenBackground">#F6F8FD</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/kite_neutral</item>
+        <item name="postSplashScreenTheme">@style/Theme.Momentum</item>
+    </style>
+</resources>
