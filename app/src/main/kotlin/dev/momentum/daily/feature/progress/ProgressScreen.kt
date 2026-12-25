@@ -1,6 +1,7 @@
 package dev.momentum.daily.feature.progress
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -18,7 +19,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.FilterChip
-import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
@@ -33,15 +33,20 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dev.momentum.daily.app.AppContainer
 import dev.momentum.daily.core.design.MomentumPanel
-import dev.momentum.daily.core.design.MomentumPrimaryButton
+import dev.momentum.daily.core.design.MomentumProgressBar
 import dev.momentum.daily.core.design.MomentumSecondaryButton
 import dev.momentum.daily.core.design.MomentumTheme
+import dev.momentum.daily.core.design.StaggeredEntrance
 import dev.momentum.daily.domain.ActivityCategory
 import dev.momentum.daily.domain.BenefitLedger
 import dev.momentum.daily.domain.DayStatus
@@ -158,79 +163,102 @@ fun ProgressScreen(container: AppContainer) {
         }
 
         // Core summary (always truthful with explicit denominators)
-        MomentumPanel {
-            Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                Text("Real progress", style = MaterialTheme.typography.titleMedium)
-                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                    StatCell("Current", "${streak.currentStreak}d")
-                    StatCell("Best", "${streak.bestStreak}d")
-                    StatCell("Protected", "${streak.totalProtectedDays}d")
-                    StatCell("Grace left", "${streak.graceBalance}")
+        StaggeredEntrance(index = 0) {
+            MomentumPanel(tintColor = MaterialTheme.colorScheme.primary) {
+                Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                    Text("Real progress", style = MaterialTheme.typography.titleMedium)
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        StatCell("Current", "${streak.currentStreak}d", MomentumTheme.extras.starGold, Modifier.weight(1f))
+                        StatCell("Best", "${streak.bestStreak}d", MaterialTheme.colorScheme.primary, Modifier.weight(1f))
+                        StatCell("Protected", "${streak.totalProtectedDays}d", MomentumTheme.extras.restAccent, Modifier.weight(1f))
+                        StatCell("Grace", "${streak.graceBalance}", MomentumTheme.extras.success, Modifier.weight(1f))
+                    }
+                    Text(
+                        "$outputsCount saved ${if (outputsCount == 1) "output" else "outputs"} · $focusedMin min manual focus · $recoveryCount recovery ${if (recoveryCount == 1) "action" else "actions"}",
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
                 }
-                Text(
-                    "$outputsCount saved ${if (outputsCount == 1) "output" else "outputs"} · $focusedMin min manual focus · $recoveryCount recovery ${if (recoveryCount == 1) "action" else "actions"}",
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
             }
         }
 
         // Honest measurement & insights
-        MomentumPanel {
-            Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                Text("Observed sessions & break quality", style = MaterialTheme.typography.titleMedium)
-                Text(insightsReport.coverageNote, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                if (insightsReport.eligibleObservedCount > 0) {
-                    Text(
-                        "Intention success: ${insightsReport.withinPlanCount}/${insightsReport.eligibleObservedCount} sessions · " +
-                            "Extensions: ${insightsReport.extensionCount} · Unknown endings: ${insightsReport.unknownEndingCount}",
-                        style = MaterialTheme.typography.bodyMedium,
-                    )
-                    insightsReport.medianOverrunSeconds?.let { med ->
-                        Text("Median overrun: ${med}s (n=${insightsReport.overrunSampleCount})", style = MaterialTheme.typography.bodyMedium)
+        StaggeredEntrance(index = 1) {
+            MomentumPanel {
+                Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    Text("Observed sessions & break quality", style = MaterialTheme.typography.titleMedium)
+                    Text(insightsReport.coverageNote, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    if (insightsReport.eligibleObservedCount > 0) {
+                        Text(
+                            "Intention success: ${insightsReport.withinPlanCount}/${insightsReport.eligibleObservedCount} sessions · " +
+                                "Extensions: ${insightsReport.extensionCount} · Unknown endings: ${insightsReport.unknownEndingCount}",
+                            style = MaterialTheme.typography.bodyMedium,
+                        )
+                        insightsReport.medianOverrunSeconds?.let { med ->
+                            Text("Median overrun: ${med}s (n=${insightsReport.overrunSampleCount})", style = MaterialTheme.typography.bodyMedium)
+                        }
                     }
-                }
-                if (insightsReport.totalFeedbackResponses > 0) {
-                    Text(
-                        "Helpful breaks: ${insightsReport.helpfulFeedbackCount}/${insightsReport.totalFeedbackResponses} rated (${insightsReport.missingFeedbackCount} skipped)",
-                        style = MaterialTheme.typography.bodyMedium,
-                    )
+                    if (insightsReport.totalFeedbackResponses > 0) {
+                        Text(
+                            "Helpful breaks: ${insightsReport.helpfulFeedbackCount}/${insightsReport.totalFeedbackResponses} rated (${insightsReport.missingFeedbackCount} skipped)",
+                            style = MaterialTheme.typography.bodyMedium,
+                        )
+                    }
                 }
             }
         }
 
         // Calendar detail strip (last 14 days with accessible legend)
-        MomentumPanel {
-            Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text("Recent calendar", style = MaterialTheme.typography.titleMedium)
-                val byDate = streak.days.associateBy { it.dateLabel }
-                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                    (13 downTo 0).forEach { off ->
-                        val d = today.minusDays(off.toLong())
-                        val st = byDate[d.toString()]?.status ?: if (off == 0) DayStatus.OPEN else DayStatus.MISSED
-                        val bg = when (st) {
-                            DayStatus.EARNED -> MomentumTheme.extras.starGold
-                            DayStatus.PROTECTED -> MomentumTheme.extras.kiteCloud
-                            DayStatus.OPEN -> MaterialTheme.colorScheme.primaryContainer
-                            else -> MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f)
+        StaggeredEntrance(index = 2) {
+            MomentumPanel {
+                Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    Text("Recent calendar", style = MaterialTheme.typography.titleMedium)
+                    val byDate = streak.days.associateBy { it.dateLabel }
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(5.dp)) {
+                        (13 downTo 0).forEach { off ->
+                            val d = today.minusDays(off.toLong())
+                            val st = byDate[d.toString()]?.status ?: if (off == 0) DayStatus.OPEN else DayStatus.MISSED
+                            val brush = when (st) {
+                                DayStatus.EARNED -> Brush.verticalGradient(listOf(MomentumTheme.extras.starGoldBright, MomentumTheme.extras.starGold))
+                                DayStatus.PROTECTED -> Brush.verticalGradient(listOf(MomentumTheme.extras.kiteCloud, MomentumTheme.extras.kiteCloud.copy(alpha = 0.7f)))
+                                DayStatus.OPEN -> Brush.verticalGradient(listOf(MaterialTheme.colorScheme.primaryContainer, MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.6f)))
+                                else -> Brush.verticalGradient(listOf(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.55f), MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.35f)))
+                            }
+                            Box(
+                                Modifier
+                                    .weight(1f)
+                                    .height(28.dp)
+                                    .then(
+                                        if (st == DayStatus.EARNED) Modifier.shadow(4.dp, RoundedCornerShape(8.dp), ambientColor = MomentumTheme.extras.starGold, spotColor = MomentumTheme.extras.starGold)
+                                        else Modifier,
+                                    )
+                                    .clip(RoundedCornerShape(8.dp))
+                                    .background(brush)
+                                    .then(
+                                        if (off == 0 && st != DayStatus.EARNED) Modifier.border(1.5.dp, MaterialTheme.colorScheme.primary, RoundedCornerShape(8.dp))
+                                        else Modifier,
+                                    ),
+                            )
                         }
-                        Box(Modifier.weight(1f).height(24.dp).clip(RoundedCornerShape(6.dp)).background(bg))
                     }
+                    Text("Gold = earned · Blue cloud = protected · Light = open · Faint = empty", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
-                Text("Gold = earned · Blue cloud = protected · Light = open · Faint = empty", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
         }
 
         // XP & Skill level (independently hideable)
         if (prefs.showXpAndLevels) {
-            MomentumPanel {
-                Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                    Text("Level ${skill.level} · ${skill.totalXp} XP", style = MaterialTheme.typography.titleMedium)
-                    LinearProgressIndicator(
-                        progress = { skill.xpIntoLevel.toFloat() / skill.xpPerLevel.toFloat() },
-                        modifier = Modifier.fillMaxWidth(),
-                    )
-                    Text(skill.explanation, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            StaggeredEntrance(index = 3) {
+                MomentumPanel(tintColor = MomentumTheme.extras.starGold) {
+                    Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Text("Level ${skill.level} · ${skill.totalXp} XP", style = MaterialTheme.typography.titleMedium)
+                        MomentumProgressBar(
+                            progress = skill.xpIntoLevel.toFloat() / skill.xpPerLevel.toFloat(),
+                            height = 12.dp,
+                            useGold = true,
+                        )
+                        Text(skill.explanation, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    }
                 }
             }
         }
@@ -271,9 +299,10 @@ fun ProgressScreen(container: AppContainer) {
                                 Text(rw.title, style = MaterialTheme.typography.bodyLarge)
                                 Text("${rw.currentProgress}/${rw.targetCount}", style = MaterialTheme.typography.labelMedium)
                             }
-                            LinearProgressIndicator(
-                                progress = { (rw.currentProgress.toFloat() / rw.targetCount.coerceAtLeast(1)).coerceIn(0f, 1f) },
-                                modifier = Modifier.fillMaxWidth(),
+                            MomentumProgressBar(
+                                progress = (rw.currentProgress.toFloat() / rw.targetCount.coerceAtLeast(1)).coerceIn(0f, 1f),
+                                height = 9.dp,
+                                useRest = true,
                             )
                             if (rw.isAvailable) {
                                 MomentumSecondaryButton("Mark enjoyed", onClick = {
@@ -293,9 +322,19 @@ fun ProgressScreen(container: AppContainer) {
 }
 
 @Composable
-private fun StatCell(label: String, value: String) {
-    Column(horizontalAlignment = Alignment.CenterHorizontally) {
-        Text(value, style = MaterialTheme.typography.titleLarge)
-        Text(label, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+private fun StatCell(label: String, value: String, accent: Color, modifier: Modifier = Modifier) {
+    Column(
+        modifier = modifier
+            .clip(RoundedCornerShape(14.dp))
+            .background(accent.copy(alpha = if (MomentumTheme.extras.isDark) 0.16f else 0.12f))
+            .border(1.dp, accent.copy(alpha = 0.25f), RoundedCornerShape(14.dp))
+            .padding(vertical = 10.dp, horizontal = 4.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
+        Text(
+            value,
+            style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold, fontFeatureSettings = "tnum"),
+        )
+        Text(label, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1)
     }
 }

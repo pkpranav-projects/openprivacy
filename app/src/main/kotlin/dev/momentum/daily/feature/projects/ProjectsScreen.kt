@@ -33,10 +33,14 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dev.momentum.daily.app.AppContainer
+import dev.momentum.daily.core.design.KiteCompanion
+import dev.momentum.daily.core.design.KitePose
 import dev.momentum.daily.core.design.MomentumPanel
 import dev.momentum.daily.core.design.MomentumPrimaryButton
+import dev.momentum.daily.core.design.MomentumProgressBar
 import dev.momentum.daily.core.design.MomentumSecondaryButton
 import dev.momentum.daily.core.design.MomentumTheme
+import dev.momentum.daily.core.design.StaggeredEntrance
 import dev.momentum.daily.domain.ActivityCategory
 import dev.momentum.daily.domain.LinkedResource
 import dev.momentum.daily.domain.Project
@@ -364,30 +368,49 @@ fun ProjectsScreen(
                 if (showArchived) it.status == ProjectStatus.ARCHIVED else it.status != ProjectStatus.ARCHIVED
             }
             if (visible.isEmpty()) {
-                MomentumPanel {
-                    Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                        Text(if (showArchived) "No archived projects." else "No active projects yet.", style = MaterialTheme.typography.titleMedium)
-                        Text("Pick one of the 8 finite starter paths or create a custom small goal.", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                StaggeredEntrance(index = 0) {
+                    MomentumPanel(tintColor = MaterialTheme.colorScheme.primary) {
+                        Column(
+                            Modifier.fillMaxWidth().padding(22.dp),
+                            horizontalAlignment = Alignment.CenterHorizontally,
+                            verticalArrangement = Arrangement.spacedBy(8.dp),
+                        ) {
+                            KiteCompanion(pose = KitePose.PLAN_AFTERNOON, size = 84.dp)
+                            Text(if (showArchived) "No archived projects." else "No active projects yet.", style = MaterialTheme.typography.titleMedium)
+                            Text("Pick one of the 8 finite starter paths or create a custom small goal.", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        }
                     }
                 }
             }
-            visible.forEach { proj ->
-                MomentumPanel(modifier = Modifier.clickable { selectedProjectId = proj.id }) {
-                    Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-                            Text(proj.title, style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
-                            Text("${proj.completedTaskCount}/${proj.totalTaskCount}", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
-                        }
-                        Text(proj.outcome, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                        Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                            TextButton(onClick = { scope.launch { container.repository.reorderProject(proj.id, moveUp = true) } }) { Text("↑") }
-                            TextButton(onClick = { scope.launch { container.repository.reorderProject(proj.id, moveUp = false) } }) { Text("↓") }
-                            TextButton(onClick = {
-                                scope.launch {
-                                    container.repository.updatePreferences { it.copy(activeProjectId = proj.id) }
-                                    feedbackBanner = "Set “${proj.title}” as Today’s focus."
-                                }
-                            }) { Text(if (prefs.activeProjectId == proj.id) "Active" else "Set active") }
+            visible.forEachIndexed { idx, proj ->
+                val isActive = prefs.activeProjectId == proj.id
+                StaggeredEntrance(index = idx) {
+                    MomentumPanel(
+                        tintColor = if (isActive) MaterialTheme.colorScheme.primary else null,
+                        borderColor = if (isActive) MaterialTheme.colorScheme.primary.copy(alpha = 0.5f) else null,
+                        modifier = Modifier.clickable { selectedProjectId = proj.id },
+                    ) {
+                        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+                                Text(proj.title, style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
+                                Text("${proj.completedTaskCount}/${proj.totalTaskCount}", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
+                            }
+                            MomentumProgressBar(
+                                progress = proj.completedTaskCount.toFloat() / proj.totalTaskCount.coerceAtLeast(1).toFloat(),
+                                height = 7.dp,
+                                useGold = proj.completedTaskCount > 0 && proj.completedTaskCount == proj.totalTaskCount,
+                            )
+                            Text(proj.outcome, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                                TextButton(onClick = { scope.launch { container.repository.reorderProject(proj.id, moveUp = true) } }) { Text("↑") }
+                                TextButton(onClick = { scope.launch { container.repository.reorderProject(proj.id, moveUp = false) } }) { Text("↓") }
+                                TextButton(onClick = {
+                                    scope.launch {
+                                        container.repository.updatePreferences { it.copy(activeProjectId = proj.id) }
+                                        feedbackBanner = "Set “${proj.title}” as Today’s focus."
+                                    }
+                                }) { Text(if (isActive) "Active ★" else "Set active") }
+                            }
                         }
                     }
                 }

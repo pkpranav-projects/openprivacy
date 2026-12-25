@@ -1,6 +1,11 @@
 package dev.momentum.daily.feature.focus
 
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -15,6 +20,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
@@ -31,6 +37,10 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.semantics.heading
@@ -41,12 +51,18 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dev.momentum.daily.app.AppContainer
+import dev.momentum.daily.core.design.BreathingRippleHalo
 import dev.momentum.daily.core.design.KiteCompanion
 import dev.momentum.daily.core.design.KitePose
 import dev.momentum.daily.core.design.MomentumPanel
 import dev.momentum.daily.core.design.MomentumPrimaryButton
 import dev.momentum.daily.core.design.MomentumSecondaryButton
+import dev.momentum.daily.core.design.MomentumTheme
+import dev.momentum.daily.core.design.StaggeredEntrance
 import dev.momentum.daily.core.design.formatDurationMmSs
+import kotlin.math.PI
+import kotlin.math.cos
+import kotlin.math.sin
 import dev.momentum.daily.domain.ActivityCategory
 import dev.momentum.daily.domain.EnergyBand
 import dev.momentum.daily.domain.ExpressedNeed
@@ -70,6 +86,7 @@ import java.util.UUID
 fun FocusScreen(
     container: AppContainer,
     openBreakSheetInitially: Boolean = false,
+    onBreakModeChanged: (Boolean) -> Unit = {},
 ) {
     val scope = rememberCoroutineScope()
     val prefs by container.repository.preferences.collectAsStateWithLifecycle(initialValue = dev.momentum.daily.domain.UserPreferences())
@@ -89,6 +106,7 @@ fun FocusScreen(
 
     // Break / Intervention state
     var showBreakChoices by remember { mutableStateOf(openBreakSheetInitially) }
+    LaunchedEffect(showBreakChoices) { onBreakModeChanged(showBreakChoices) }
     var selectedNeed by remember { mutableStateOf(ExpressedNeed.TIRED) }
     var recentShownIds by remember { mutableStateOf(listOf<String>()) }
     var pendingFeedbackAltId by remember { mutableStateOf<String?>(null) }
@@ -209,51 +227,64 @@ fun FocusScreen(
                     )
                 }
             } else {
-                displayedAlternatives.take(3).forEach { ranked ->
+                displayedAlternatives.take(3).forEachIndexed { idx, ranked ->
                     val alt = ranked.activity
-                    MomentumPanel(modifier = Modifier.clickable {
-                        recentShownIds = recentShownIds + alt.id
-                    }) {
-                        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                            Text(alt.title, style = MaterialTheme.typography.titleMedium)
-                            Text(alt.shortPrompt, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                            Text("Why: ${ranked.reason}", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
-                            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                                if (alt.isNonTimedQualifying) {
-                                    MomentumPrimaryButton("I did this", onClick = {
-                                        scope.launch {
-                                            container.repository.completeAction(
-                                                occurrenceId = "rec-${alt.id}-${UUID.randomUUID()}",
-                                                category = ActivityCategory.RECOVERY_NONTIMED,
-                                                title = alt.title,
-                                                explicitConfirmation = true,
-                                                isPredefinedAccessibleRecovery = true,
-                                            )
-                                            pendingFeedbackAltId = alt.id
-                                            saveMessage = "Completed “${alt.title}”. Counts as today’s win."
-                                            showBreakChoices = false
-                                        }
-                                    })
-                                } else {
-                                    MomentumPrimaryButton("Start ${alt.minutes} min", onClick = {
-                                        scope.launch {
-                                            container.sessionCoordinator.dispatch(
-                                                SessionEvent.BeginFocus(
-                                                    eventId = container.sessionCoordinator.newEventId("rec"),
-                                                    wallEpochMs = container.sessionCoordinator.nowMs(),
-                                                    monotonicMs = container.sessionCoordinator.monoMs(),
-                                                    bootId = container.sessionCoordinator.bootId(),
-                                                    sessionId = "rec-${alt.id}-${UUID.randomUUID()}",
-                                                    durationSeconds = alt.minutes * 60,
-                                                    kind = SessionKind.RECOVERY_SESSION,
-                                                ),
-                                            )
-                                            pendingFeedbackAltId = alt.id
-                                            showBreakChoices = false
-                                        }
-                                    })
+                    StaggeredEntrance(index = idx) {
+                        MomentumPanel(
+                            tintColor = MomentumTheme.extras.restAccent,
+                            borderColor = MomentumTheme.extras.restAccent.copy(alpha = 0.35f),
+                            modifier = Modifier.clickable {
+                                recentShownIds = recentShownIds + alt.id
+                            },
+                        ) {
+                            Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                                Text(alt.title, style = MaterialTheme.typography.titleMedium)
+                                Text(alt.shortPrompt, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                Box(
+                                    modifier = Modifier
+                                        .clip(RoundedCornerShape(100.dp))
+                                        .background(MomentumTheme.extras.restContainer)
+                                        .padding(horizontal = 10.dp, vertical = 4.dp),
+                                ) {
+                                    Text("Why: ${ranked.reason}", style = MaterialTheme.typography.labelMedium, color = MomentumTheme.extras.restAccent)
                                 }
-                                TextButton(onClick = { recentShownIds = recentShownIds + alt.id }) { Text("Different option") }
+                                Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+                                    if (alt.isNonTimedQualifying) {
+                                        MomentumPrimaryButton("I did this", useRestAccent = true, onClick = {
+                                            scope.launch {
+                                                container.repository.completeAction(
+                                                    occurrenceId = "rec-${alt.id}-${UUID.randomUUID()}",
+                                                    category = ActivityCategory.RECOVERY_NONTIMED,
+                                                    title = alt.title,
+                                                    explicitConfirmation = true,
+                                                    isPredefinedAccessibleRecovery = true,
+                                                )
+                                                pendingFeedbackAltId = alt.id
+                                                saveMessage = "Completed “${alt.title}”. Counts as today’s win."
+                                                showBreakChoices = false
+                                            }
+                                        })
+                                    } else {
+                                        MomentumPrimaryButton("Start ${alt.minutes} min", useRestAccent = true, onClick = {
+                                            scope.launch {
+                                                container.sessionCoordinator.dispatch(
+                                                    SessionEvent.BeginFocus(
+                                                        eventId = container.sessionCoordinator.newEventId("rec"),
+                                                        wallEpochMs = container.sessionCoordinator.nowMs(),
+                                                        monotonicMs = container.sessionCoordinator.monoMs(),
+                                                        bootId = container.sessionCoordinator.bootId(),
+                                                        sessionId = "rec-${alt.id}-${UUID.randomUUID()}",
+                                                        durationSeconds = alt.minutes * 60,
+                                                        kind = SessionKind.RECOVERY_SESSION,
+                                                    ),
+                                                )
+                                                pendingFeedbackAltId = alt.id
+                                                showBreakChoices = false
+                                            }
+                                        })
+                                    }
+                                    TextButton(onClick = { recentShownIds = recentShownIds + alt.id }) { Text("Different option") }
+                                }
                             }
                         }
                     }
@@ -287,16 +318,43 @@ fun FocusScreen(
                         style = MaterialTheme.typography.titleMedium,
                         color = MaterialTheme.colorScheme.primary,
                     )
-                    val ringTrack = MaterialTheme.colorScheme.surfaceVariant
-                    val ringFill = if (active.kind == SessionKind.RECOVERY_SESSION) {
-                        dev.momentum.daily.core.design.MomentumTheme.extras.restAccent
-                    } else {
-                        MaterialTheme.colorScheme.primary
-                    }
+                    val extras = MomentumTheme.extras
+                    val reduceMotion = MomentumTheme.reduceMotion
+                    val isRecovery = active.kind == SessionKind.RECOVERY_SESSION
+                    val ringTrack = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.65f)
+                    val ringStart = if (isRecovery) extras.restAccent else MaterialTheme.colorScheme.primary
+                    val ringEnd = if (isRecovery) extras.restBright else extras.primaryBright
                     val progressFraction = (liveRemaining.toFloat() / active.plannedSeconds.coerceAtLeast(1).toFloat()).coerceIn(0f, 1f)
-                    Box(contentAlignment = Alignment.Center, modifier = Modifier.size(216.dp)) {
-                        Canvas(modifier = Modifier.fillMaxSize()) {
-                            val stroke = Stroke(width = 14.dp.toPx(), cap = StrokeCap.Round)
+                    val animatedProgress by animateFloatAsState(
+                        targetValue = progressFraction,
+                        animationSpec = if (reduceMotion) tween(0) else spring(dampingRatio = 0.85f, stiffness = Spring.StiffnessLow),
+                        label = "focusSweep",
+                    )
+                    Box(contentAlignment = Alignment.Center, modifier = Modifier.size(268.dp)) {
+                        BreathingRippleHalo(
+                            color = ringEnd,
+                            modifier = Modifier.fillMaxSize(),
+                            ringCount = 3,
+                            active = active.phase == SessionPhase.ACTIVE,
+                        )
+                        Canvas(modifier = Modifier.size(214.dp)) {
+                            val strokeW = 16.dp.toPx()
+                            val stroke = Stroke(width = strokeW, cap = StrokeCap.Round)
+                            val radius = (size.minDimension - strokeW) / 2f
+                            val center = Offset(size.width / 2f, size.height / 2f)
+
+                            // Soft center glow disk
+                            drawCircle(
+                                brush = Brush.radialGradient(
+                                    colors = listOf(ringEnd.copy(alpha = 0.16f), Color.Transparent),
+                                    center = center,
+                                    radius = radius * 1.05f,
+                                ),
+                                radius = radius * 1.05f,
+                                center = center,
+                            )
+
+                            // Track ring
                             drawArc(
                                 color = ringTrack,
                                 startAngle = -90f,
@@ -304,18 +362,60 @@ fun FocusScreen(
                                 useCenter = false,
                                 style = stroke,
                             )
-                            drawArc(
-                                color = ringFill,
-                                startAngle = -90f,
-                                sweepAngle = 360f * progressFraction,
-                                useCenter = false,
-                                style = stroke,
+
+                            // Ambient outer glow stroke
+                            if (animatedProgress > 0.005f) {
+                                drawArc(
+                                    color = ringEnd.copy(alpha = 0.28f),
+                                    startAngle = -90f,
+                                    sweepAngle = 360f * animatedProgress,
+                                    useCenter = false,
+                                    style = Stroke(width = strokeW + 10.dp.toPx(), cap = StrokeCap.Round),
+                                )
+                                // Crisp gradient active arc
+                                drawArc(
+                                    brush = Brush.sweepGradient(
+                                        colors = listOf(ringEnd, ringStart, extras.starGoldBright, ringEnd),
+                                    ),
+                                    startAngle = -90f,
+                                    sweepAngle = 360f * animatedProgress,
+                                    useCenter = false,
+                                    style = stroke,
+                                )
+
+                                // Orbiting luminous tip orb
+                                val tipRad = (-90.0 + 360.0 * animatedProgress) * (PI / 180.0)
+                                val tipOffset = Offset(
+                                    x = center.x + (cos(tipRad) * radius).toFloat(),
+                                    y = center.y + (sin(tipRad) * radius).toFloat(),
+                                )
+                                drawCircle(
+                                    color = ringEnd.copy(alpha = 0.38f),
+                                    radius = 16.dp.toPx(),
+                                    center = tipOffset,
+                                )
+                                drawCircle(
+                                    color = Color.White,
+                                    radius = 6.dp.toPx(),
+                                    center = tipOffset,
+                                )
+                            }
+                        }
+                        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                            Text(
+                                text = formatDurationMmSs(liveRemaining),
+                                style = MaterialTheme.typography.displaySmall.copy(
+                                    fontSize = 50.sp,
+                                    fontWeight = FontWeight.Bold,
+                                    fontFeatureSettings = "tnum",
+                                ),
+                            )
+                            Text(
+                                text = "${(animatedProgress * 100).toInt()}% left",
+                                style = MaterialTheme.typography.labelMedium,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
                             )
                         }
-                        Text(
-                            text = formatDurationMmSs(liveRemaining),
-                            style = MaterialTheme.typography.displaySmall.copy(fontSize = 48.sp, fontFeatureSettings = "tnum"),
-                        )
                     }
                     Text(
                         text = "${liveElapsedTotal / 60} min elapsed · ${if (active.isManualMode) "Manual timer" else "Observed break"}",

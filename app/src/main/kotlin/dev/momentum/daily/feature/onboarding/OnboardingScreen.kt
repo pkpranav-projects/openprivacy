@@ -5,9 +5,24 @@ import android.os.Build
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -16,6 +31,7 @@ import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -50,7 +66,11 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
@@ -65,6 +85,8 @@ import dev.momentum.daily.core.design.MomentumPanel
 import dev.momentum.daily.core.design.MomentumPrimaryButton
 import dev.momentum.daily.core.design.MomentumSecondaryButton
 import dev.momentum.daily.core.design.MomentumTheme
+import dev.momentum.daily.core.design.SkyBackdrop
+import dev.momentum.daily.core.design.SkyMood
 import dev.momentum.daily.core.platform.LaunchableAppInfo
 import dev.momentum.daily.core.platform.PlatformDisclosures
 import dev.momentum.daily.core.platform.ReminderCoordinator
@@ -238,9 +260,15 @@ fun OnboardingScreen(
         )
     }
 
-    Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
+    val onboardingMood = when (pagerState.currentPage) {
+        2 -> SkyMood.REST
+        3 -> SkyMood.CELEBRATION
+        9 -> if (firstActionSaved) SkyMood.CELEBRATION else SkyMood.MORNING
+        else -> SkyMood.MORNING
+    }
+    SkyBackdrop(mood = onboardingMood) {
         Column(modifier = Modifier.fillMaxSize().safeDrawingPadding()) {
-            // Top bar: Back, truly centered progress dots, Skip
+            // Top bar: Back, morphing capsule progress pills, Skip
             Box(
                 modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp),
             ) {
@@ -261,14 +289,21 @@ fun OnboardingScreen(
                     val dotCount = if (isStory) 4 else 8
                     val dotActive = if (isStory) pagerState.currentPage else pagerState.currentPage - 4
                     repeat(dotCount) { idx ->
+                        val active = idx == dotActive
+                        val pillWidth by animateDpAsState(
+                            targetValue = if (active) 24.dp else 7.dp,
+                            animationSpec = spring(dampingRatio = 0.7f, stiffness = Spring.StiffnessMediumLow),
+                            label = "onboardPill",
+                        )
                         Box(
                             modifier = Modifier
                                 .padding(horizontal = 3.dp)
-                                .size(if (idx == dotActive) 8.dp else 6.dp)
+                                .width(pillWidth)
+                                .height(7.dp)
                                 .clip(CircleShape)
                                 .background(
-                                    if (idx == dotActive) MaterialTheme.colorScheme.primary
-                                    else MaterialTheme.colorScheme.outline,
+                                    if (active) Brush.horizontalGradient(listOf(MaterialTheme.colorScheme.primary, MomentumTheme.extras.primaryBright))
+                                    else Brush.horizontalGradient(listOf(MaterialTheme.colorScheme.outline, MaterialTheme.colorScheme.outline)),
                                 ),
                         )
                     }
@@ -644,47 +679,121 @@ fun OnboardingScreen(
 @Composable
 private fun StoryOne(onNext: () -> Unit) {
     val reduceMotion = MomentumTheme.reduceMotion
+    val extras = MomentumTheme.extras
     var frame by remember { mutableIntStateOf(if (reduceMotion) 2 else 0) }
     val times = listOf("7:00", "7:05", "7:26")
     val captions = listOf("Just opening for a minute", "Break time reached", "21 minutes slipped past")
     LaunchedEffect(reduceMotion) {
         if (!reduceMotion) {
-            delay(650)
-            frame = 1
             delay(750)
+            frame = 1
+            delay(850)
             frame = 2
         }
     }
+    val infinite = rememberInfiniteTransition(label = "storyOneFeed")
+    val scrollShiftState = infinite.animateFloat(
+        initialValue = 0f,
+        targetValue = 1f,
+        animationSpec = infiniteRepeatable(tween(2_800, easing = LinearEasing), RepeatMode.Restart),
+        label = "feedScroll",
+    )
+    val clockPulseState = infinite.animateFloat(
+        initialValue = 1f,
+        targetValue = 1.07f,
+        animationSpec = infiniteRepeatable(tween(950, easing = LinearEasing), RepeatMode.Reverse),
+        label = "clockPulse",
+    )
+    val clockBg by animateColorAsState(
+        targetValue = if (frame == 2) extras.starGold else MaterialTheme.colorScheme.surfaceVariant,
+        animationSpec = tween(420),
+        label = "clockBg",
+    )
+
     Text("You wanted five minutes.", style = MaterialTheme.typography.displaySmall, modifier = Modifier.semantics { heading() })
-    MomentumPanel {
+    MomentumPanel(tintColor = if (frame == 2) extras.starGold else MaterialTheme.colorScheme.primary) {
         Column(
             Modifier.fillMaxWidth().padding(22.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(14.dp),
+            verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
-            KiteCompanion(pose = KitePose.CURIOUS_MORNING, size = 112.dp)
+            KiteCompanion(pose = KitePose.CURIOUS_MORNING, size = 122.dp)
             Row(horizontalArrangement = Arrangement.spacedBy(14.dp), verticalAlignment = Alignment.CenterVertically) {
-                Surface(shape = RoundedCornerShape(14.dp), color = MaterialTheme.colorScheme.primaryContainer, modifier = Modifier.size(62.dp, 48.dp)) {
-                    Box(contentAlignment = Alignment.Center) { Text("◻", style = MaterialTheme.typography.titleLarge, color = MaterialTheme.colorScheme.primary) }
+                // Animated mini scrolling phone tile
+                Box(
+                    modifier = Modifier
+                        .size(56.dp, 72.dp)
+                        .clip(RoundedCornerShape(14.dp))
+                        .background(MaterialTheme.colorScheme.primaryContainer)
+                        .border(1.5.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.45f), RoundedCornerShape(14.dp)),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Column(
+                        verticalArrangement = Arrangement.spacedBy(5.dp),
+                        modifier = Modifier.graphicsLayer {
+                            translationY = -(if (reduceMotion) 0f else scrollShiftState.value) * 14.dp.toPx()
+                        },
+                    ) {
+                        repeat(5) { idx ->
+                            Box(
+                                Modifier
+                                    .size(38.dp, 12.dp)
+                                    .clip(RoundedCornerShape(4.dp))
+                                    .background(
+                                        if (idx % 2 == 0) MaterialTheme.colorScheme.primary.copy(alpha = 0.55f)
+                                        else extras.restBright.copy(alpha = 0.45f),
+                                    ),
+                            )
+                        }
+                    }
                 }
-                Surface(shape = RoundedCornerShape(14.dp), color = if (frame == 2) MomentumTheme.extras.warningContainer else MaterialTheme.colorScheme.surfaceVariant) {
-                    Text(
-                        times[frame],
-                        style = MaterialTheme.typography.headlineMedium.copy(fontFeatureSettings = "tnum"),
-                        fontWeight = FontWeight.Bold,
-                        color = if (frame == 2) MomentumTheme.extras.starInk else MaterialTheme.colorScheme.onSurface,
-                        modifier = Modifier.padding(horizontal = 14.dp, vertical = 6.dp),
-                    )
+                Box(
+                    modifier = Modifier
+                        .graphicsLayer {
+                            val sc = if (reduceMotion || frame < 2) 1f else clockPulseState.value
+                            scaleX = sc
+                            scaleY = sc
+                        }
+                        .then(
+                            if (frame == 2) Modifier.shadow(12.dp, RoundedCornerShape(16.dp), ambientColor = extras.starGold, spotColor = extras.starGold)
+                            else Modifier,
+                        )
+                        .clip(RoundedCornerShape(16.dp))
+                        .background(clockBg)
+                        .border(1.dp, if (frame == 2) Color.White.copy(alpha = 0.6f) else extras.subtleBorder, RoundedCornerShape(16.dp)),
+                ) {
+                    AnimatedContent(
+                        targetState = times[frame],
+                        transitionSpec = { fadeIn(tween(260)) togetherWith fadeOut(tween(180)) },
+                        label = "timeText",
+                    ) { t ->
+                        Text(
+                            t,
+                            style = MaterialTheme.typography.headlineMedium.copy(fontFeatureSettings = "tnum"),
+                            fontWeight = FontWeight.Bold,
+                            color = if (frame == 2) extras.starInk else MaterialTheme.colorScheme.onSurface,
+                            modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
+                        )
+                    }
                 }
-                Surface(shape = RoundedCornerShape(14.dp), color = MaterialTheme.colorScheme.primaryContainer, modifier = Modifier.size(62.dp, 48.dp)) {
-                    Box(contentAlignment = Alignment.Center) { Text("▷", style = MaterialTheme.typography.titleLarge, color = MaterialTheme.colorScheme.primary) }
+                Box(
+                    modifier = Modifier
+                        .size(56.dp, 72.dp)
+                        .clip(RoundedCornerShape(14.dp))
+                        .background(MaterialTheme.colorScheme.primaryContainer)
+                        .border(1.5.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.45f), RoundedCornerShape(14.dp)),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Text("▷", style = MaterialTheme.typography.headlineMedium, color = MaterialTheme.colorScheme.primary)
                 }
             }
-            Text(
-                if (reduceMotion) "Frames: 7:00 → 7:05 → 7:26" else captions[frame],
-                style = MaterialTheme.typography.labelMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
+            AnimatedContent(
+                targetState = if (reduceMotion) "Frames: 7:00 → 7:05 → 7:26" else captions[frame],
+                transitionSpec = { fadeIn(tween(250)) togetherWith fadeOut(tween(150)) },
+                label = "storyOneCap",
+            ) { cap ->
+                Text(cap, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
         }
     }
     Text("A short break can turn into a long scroll. It’s easy to lose track of time when there’s always something else to watch.", style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -693,30 +802,64 @@ private fun StoryOne(onNext: () -> Unit) {
 
 @Composable
 private fun StoryTwo(onNext: () -> Unit) {
+    val extras = MomentumTheme.extras
+    val reduceMotion = MomentumTheme.reduceMotion
     var photoMins by remember { mutableIntStateOf(3) }
     var videoMins by remember { mutableIntStateOf(0) }
     val scope = rememberCoroutineScope()
     Text("The timer follows your break.", style = MaterialTheme.typography.displaySmall, modifier = Modifier.semantics { heading() })
-    MomentumPanel {
-        Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+    MomentumPanel(tintColor = MaterialTheme.colorScheme.primary) {
+        Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(7.dp)) {
                 repeat(5) { idx ->
                     val fill = when {
-                        idx < photoMins -> MaterialTheme.colorScheme.primary
-                        idx < photoMins + videoMins -> MomentumTheme.extras.starGold
-                        else -> MaterialTheme.colorScheme.surfaceVariant
+                        idx < photoMins -> 1f
+                        idx < photoMins + videoMins -> 1f
+                        else -> 0f
                     }
-                    Box(Modifier.weight(1f).height(24.dp).clip(RoundedCornerShape(8.dp)).background(fill))
+                    val fillAnim by animateFloatAsState(
+                        targetValue = fill,
+                        animationSpec = if (reduceMotion) tween(0) else spring(dampingRatio = 0.68f, stiffness = Spring.StiffnessMediumLow),
+                        label = "segFill",
+                    )
+                    val isPhoto = idx < photoMins
+                    val isVideo = !isPhoto && idx < photoMins + videoMins
+                    Box(
+                        Modifier
+                            .weight(1f)
+                            .height(28.dp)
+                            .clip(RoundedCornerShape(10.dp))
+                            .background(MaterialTheme.colorScheme.surfaceVariant),
+                    ) {
+                        if (fillAnim > 0f) {
+                            Box(
+                                Modifier
+                                    .fillMaxWidth(fillAnim.coerceIn(0f, 1f))
+                                    .fillMaxHeight()
+                                    .clip(RoundedCornerShape(10.dp))
+                                    .background(
+                                        if (isVideo) Brush.horizontalGradient(listOf(extras.starGold, extras.starGoldBright))
+                                        else Brush.horizontalGradient(listOf(MaterialTheme.colorScheme.primary, extras.primaryBright)),
+                                    ),
+                            )
+                        }
+                    }
                 }
             }
-            Text("$photoMins min + $videoMins min = ${photoMins + videoMins} min of one break", style = MaterialTheme.typography.titleMedium)
-            Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
+            AnimatedContent(
+                targetState = "$photoMins min + $videoMins min = ${photoMins + videoMins} min of one break",
+                transitionSpec = { fadeIn(tween(200)) togetherWith fadeOut(tween(150)) },
+                label = "breakSum",
+            ) { txt ->
+                Text(txt, style = MaterialTheme.typography.titleMedium)
+            }
+            Row(horizontalArrangement = Arrangement.spacedBy(14.dp), verticalAlignment = Alignment.CenterVertically) {
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                    Box(Modifier.size(10.dp).clip(CircleShape).background(MaterialTheme.colorScheme.primary))
+                    Box(Modifier.size(11.dp).clip(CircleShape).background(MaterialTheme.colorScheme.primary))
                     Text("Photo app", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                    Box(Modifier.size(10.dp).clip(CircleShape).background(MomentumTheme.extras.starGold))
+                    Box(Modifier.size(11.dp).clip(CircleShape).background(extras.starGold))
                     Text("Video app", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
             }
@@ -725,8 +868,8 @@ private fun StoryTwo(onNext: () -> Unit) {
                 TextButton(onClick = {
                     scope.launch {
                         photoMins = 0; videoMins = 0
-                        delay(350); photoMins = 3
-                        delay(450); videoMins = 2
+                        delay(320); photoMins = 3
+                        delay(420); videoMins = 2
                     }
                 }) { Text("Replay") }
             }
@@ -738,45 +881,61 @@ private fun StoryTwo(onNext: () -> Unit) {
 
 @Composable
 private fun StoryThree(onNext: () -> Unit) {
+    val extras = MomentumTheme.extras
     var selected by remember { mutableStateOf<String?>(null) }
     Text("What do you need right now?", style = MaterialTheme.typography.displaySmall, modifier = Modifier.semantics { heading() })
-    Text("Practice — no streak, XP, wallet, or usage data is changed here.", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
+    Text("Practice — no streak, XP, wallet, or usage data is changed here.", style = MaterialTheme.typography.labelMedium, color = extras.restAccent)
     val options = listOf(
-        "I need rest" to "Preview: 2-minute quiet window break. No task required.",
-        "I’m curious" to "Preview: Try one tiny puzzle or prediction instead of scrolling.",
-        "I have a reason to open it" to "Preview: Start a deliberate 5-minute timed pass.",
+        Triple("I need rest", "Preview: 2-minute quiet window break. No task required.", extras.restAccent),
+        Triple("I’m curious", "Preview: Try one tiny puzzle or prediction instead of scrolling.", MaterialTheme.colorScheme.primary),
+        Triple("I have a reason to open it", "Preview: Start a deliberate 5-minute timed pass.", extras.starGold),
     )
-    options.forEach { (title, preview) ->
-        Surface(
-            modifier = Modifier.fillMaxWidth().clickable { selected = title },
-            shape = MaterialTheme.shapes.large,
-            color = MomentumTheme.extras.elevatedCard,
-            border = BorderStroke(
-                width = if (selected == title) 2.dp else 1.dp,
-                color = if (selected == title) MaterialTheme.colorScheme.primary else MomentumTheme.extras.subtleBorder,
-            ),
+    options.forEach { (title, preview, accent) ->
+        val isSelected = selected == title
+        MomentumPanel(
+            tintColor = if (isSelected) accent else null,
+            borderColor = if (isSelected) accent else null,
+            modifier = Modifier.clickable { selected = title },
         ) {
             Column(Modifier.padding(16.dp)) {
-                Text(title, style = MaterialTheme.typography.titleMedium, color = if (selected == title) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface)
-                AnimatedContent(targetState = selected == title, label = "practice") { show ->
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    Box(Modifier.size(10.dp).clip(CircleShape).background(accent))
+                    Text(
+                        title,
+                        style = MaterialTheme.typography.titleMedium,
+                        color = if (isSelected) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurface,
+                    )
+                }
+                AnimatedContent(targetState = isSelected, label = "practice") { show ->
                     if (show) {
-                        Text(preview, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(top = 6.dp))
+                        Text(preview, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(top = 8.dp, start = 20.dp))
                     }
                 }
             }
         }
     }
     Text("Sometimes you need a break. Sometimes you want to start something. Both are okay.", style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
-    MomentumPrimaryButton("Continue", modifier = Modifier.fillMaxWidth(), onClick = onNext)
+    MomentumPrimaryButton("Continue", modifier = Modifier.fillMaxWidth(), useRestAccent = true, onClick = onNext)
 }
 
 @Composable
 private fun StoryFour(onExplainGrace: () -> Unit, onNext: () -> Unit) {
+    val extras = MomentumTheme.extras
+    val reduceMotion = MomentumTheme.reduceMotion
+    var litUpTo by remember { mutableIntStateOf(if (reduceMotion) 7 else 3) }
+    LaunchedEffect(reduceMotion) {
+        if (!reduceMotion) {
+            delay(300); litUpTo = 4
+            delay(260); litUpTo = 5
+            delay(260); litUpTo = 6
+            delay(260); litUpTo = 7
+        }
+    }
     Text("One small win keeps your streak going.", style = MaterialTheme.typography.displaySmall, modifier = Modifier.semantics { heading() })
-    MomentumPanel {
-        Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
+    MomentumPanel(tintColor = extras.starGold, borderColor = extras.starGold.copy(alpha = 0.55f)) {
+        Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                KiteCompanion(pose = KitePose.PROUD_EARNED, size = 84.dp)
+                KiteCompanion(pose = KitePose.PROUD_EARNED, size = 94.dp)
                 Spacer(Modifier.width(12.dp))
                 Column {
                     Text("Example: “Start a 5-min quiz”", style = MaterialTheme.typography.titleMedium)
@@ -785,17 +944,31 @@ private fun StoryFour(onExplainGrace: () -> Unit, onNext: () -> Unit) {
             }
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                 listOf("M", "T", "W", "T", "F", "S", "S").forEachIndexed { idx, label ->
-                    val earned = idx >= 4
+                    val earned = idx in 4 until litUpTo
+                    val scale by animateFloatAsState(
+                        targetValue = if (earned) 1.08f else 1f,
+                        animationSpec = if (reduceMotion) tween(0) else spring(dampingRatio = 0.45f, stiffness = Spring.StiffnessMedium),
+                        label = "s4Star",
+                    )
                     Column(horizontalAlignment = Alignment.CenterHorizontally) {
                         Box(
-                            modifier = Modifier.size(32.dp).clip(CircleShape).background(
-                                if (earned) MomentumTheme.extras.starGold else MaterialTheme.colorScheme.surfaceVariant,
-                            ),
+                            modifier = Modifier
+                                .size(34.dp)
+                                .graphicsLayer { scaleX = scale; scaleY = scale }
+                                .then(
+                                    if (earned) Modifier.shadow(6.dp, CircleShape, ambientColor = extras.starGold, spotColor = extras.starGold)
+                                    else Modifier,
+                                )
+                                .clip(CircleShape)
+                                .background(
+                                    if (earned) Brush.verticalGradient(listOf(extras.starGoldBright, extras.starGold))
+                                    else Brush.verticalGradient(listOf(MaterialTheme.colorScheme.surfaceVariant, MaterialTheme.colorScheme.surfaceVariant)),
+                                ),
                             contentAlignment = Alignment.Center,
                         ) {
-                            Text(if (earned) "★" else "·", color = if (earned) MomentumTheme.extras.starInk else MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.labelMedium)
+                            Text(if (earned) "★" else "·", color = if (earned) extras.starInk else MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.labelMedium)
                         }
-                        Spacer(Modifier.height(2.dp))
+                        Spacer(Modifier.height(4.dp))
                         Text(label, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                 }

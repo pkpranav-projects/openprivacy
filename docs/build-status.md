@@ -19,14 +19,14 @@ Legend: `verified` (executed with evidence) · `implemented_unverified_device` (
 | Command / Artifact | Result |
 |---|---|
 | `.\gradlew.bat :core-domain:test` | `BUILD SUCCESSFUL` — `33/33` passed (`RewardsPlannerAndExportTest`: 10, `SessionReducerTest`: 11, `StreakAndDayPolicyTest`: 12; 0 failures, 0 errors, 0 skipped) |
-| `.\gradlew.bat :app:assembleManualDebug` | `BUILD SUCCESSFUL` — `15.22 MB` (`c5510982...`) — rebuilt after `@Upsert`, UI polish & chip ellipsis fix |
-| `.\gradlew.bat :app:assembleInsightsDebug` | `BUILD SUCCESSFUL` — `15.22 MB` (`14082991...`) — rebuilt after `@Upsert`, UI polish & chip ellipsis fix |
-| `.\gradlew.bat :app:assembleAssistedDebug` | `BUILD SUCCESSFUL` — `15.44 MB` (`70ca7c5e...`) — rebuilt after `@Upsert`, UI polish & chip ellipsis fix |
-| `.\gradlew.bat :app:assembleManualRelease` | `BUILD SUCCESSFUL` (incl. `lintVitalManualRelease`) — `10.87 MB` unsigned (`030355f8...`) |
-| `.\gradlew.bat :app:assembleInsightsRelease` | `BUILD SUCCESSFUL` (incl. `lintVitalInsightsRelease`) — `10.87 MB` unsigned (`24b3795d...`) |
-| `.\gradlew.bat :app:assembleAssistedRelease` | `BUILD SUCCESSFUL` (incl. `lintVitalAssistedRelease`) — `10.87 MB` unsigned (`151b3e99...`) |
+| `.\gradlew.bat :app:assembleManualDebug` | `BUILD SUCCESSFUL` — `15.20 MB` (`f6e4fbb3...`) — `v0.2.0-alpha` Living Sky UI |
+| `.\gradlew.bat :app:assembleInsightsDebug` | `BUILD SUCCESSFUL` — `15.20 MB` (`9ddbce52...`) — `v0.2.0-alpha` Living Sky UI |
+| `.\gradlew.bat :app:assembleAssistedDebug` | `BUILD SUCCESSFUL` — `15.32 MB` (`72513fdc...`) — `v0.2.0-alpha` Living Sky UI |
+| `.\gradlew.bat :app:assembleManualRelease` | `BUILD SUCCESSFUL` (incl. `lintVitalManualRelease`) — `10.90 MB` unsigned (`5a6ae3ad...`) |
+| `.\gradlew.bat :app:assembleInsightsRelease` | `BUILD SUCCESSFUL` (incl. `lintVitalInsightsRelease`) — `10.90 MB` unsigned (`38a3143f...`) |
+| `.\gradlew.bat :app:assembleAssistedRelease` | `BUILD SUCCESSFUL` (incl. `lintVitalAssistedRelease`) — `10.91 MB` unsigned (`43d84e77...`) |
 | Room exported schema | `app/schemas/dev.momentum.daily.core.data.MomentumDatabase/1.json` (`44,272` bytes) |
-| Merged manifests (`manualRelease`, `insightsRelease`, `assistedRelease`) | Verified: `targetSdk=36`, `minSdk=26`, `allowBackup="false"`, zero `INTERNET`, zero `QUERY_ALL_PACKAGES`, zero `SYSTEM_ALERT_WINDOW`, zero exact-alarm permissions, zero `debuggable`/`PreviewActivity`/`ComponentActivity` in release; `insightsRelease` adds `PACKAGE_USAGE_STATS` only (`MomentumAccessibilityService=false`) |
+| Merged manifests (`manualRelease`, `insightsRelease`, `assistedRelease`) | Verified: `versionName="0.2.0-alpha"`, `versionCode="2"`, `targetSdk=36`, `minSdk=26`, `allowBackup="false"`, zero `INTERNET`, zero `QUERY_ALL_PACKAGES` permission, zero `SYSTEM_ALERT_WINDOW`, zero exact-alarm permissions; `insightsRelease` adds `PACKAGE_USAGE_STATS` only (`MomentumAccessibilityService=false`) |
 
 ### Bugs Found & Fixed During Verification
 1. `PersonalizationEngine.kt`: `Double until` range replaced with explicit `exploreRoll >= 0.0 && exploreRoll < epsilon`.
@@ -79,12 +79,12 @@ Legend: `verified` (executed with evidence) · `implemented_unverified_device` (
 
 ## Unverified External Gaps (Honest Handoff)
 
-- **Demo video & live Android 14 verification completed (2026-12-25):** Booted an API 34 Google APIs emulator (hardware GPU mode), verified onboarding Stories 1–4, Dream starter creation, saving real Day 1 win (`Start a 5-min quiz` → `1 day ★`), Focus circular countdown ring (Dark & Light), Break choices, Progress (`1d`, `1` grace left, `Level 1 · 10 XP`), and Settings Dark Sky Mode.
+- **Demo video & live Android 14 verification completed (2026-12-25):** Booted an API 34 Google APIs emulator (hardware GPU mode), verified onboarding Stories 1–4, Dream starter creation, saving real Day 1 win (`Start a 5-min quiz` → `1 day ★`), Focus circular countdown ring (Light & Dark), Break choices, Progress (`1d`, `1` grace left, `Level 1 · 10 XP`), and Settings Dark Sky Mode.
 - **Critical live QA bugs found & fixed:**
   1. `ProjectDao` used `@Insert(onConflict = REPLACE)`, which triggered SQLite `DELETE` + `ON DELETE CASCADE` on child `milestones`/`tasks` whenever `projects.lastContextSummary` or notes updated. Fixed via Room `@Upsert`.
   2. `OnboardingScreen.kt`: centered progress dots via `Box`, tightened Story 2 buttons + legend dots, added Story 1 warning pill & Story 4 mini 7-day strip.
   3. `FocusScreen.kt`: added calm circular countdown arc around tabular `MM:SS`.
   4. `Theme.kt`: dynamic light/dark status & navigation bar icon coloring; `Components.kt`: active ring on today's open circle; `ProgressScreen.kt`: singular/plural `"1 saved output"`.
-  5. Rebuilt all 6 APKs sequentially (`manual`, `insights`, `assisted` × `debug` + unsigned `release`, including `lintVital`) after the `ProjectDao` `@Upsert` fix, UI polish, and `FocusScreen` chip ellipsis fix (`BUILD SUCCESSFUL`). Re-verifying the fixed `ProjectDao` `@Upsert` on `ok_project_detail` and singular `"1 saved output"` visually on device remain quick follow-ups.
-- **Final demo video:** `demo/momentum_demo.mp4` (`57.00s`, `1280×720`, 30 fps, H.264 `yuv420p`, `1.01 MB`, `+faststart`, SHA-256 `fd2c1a4e6d8fc77b161b642ada7be05601f5ef16e07b13abe711eb4b5b598fbb`).
+  5. Built all 6 `v0.2.0-alpha` APKs sequentially (`manual`, `insights`, `assisted` × `debug` + unsigned `release`, including `lintVital`) with the new Living Sky UI (`SkyBackdrop.kt`, `MotionPrimitives.kt`, breathing/interactive `KiteCompanion`, frosted glass `MomentumPanel`, floating `MomentumBottomDock`, gradient Focus ring + halo + orbiting orb, sea-teal Rest mode), Dark Sky `LocalContentColor` fix, zero-recomposition draw-phase animation refactor, and zero-flash splash (`splashScreen.setKeepOnScreenCondition`). Live Android 14 QA verified `ProjectDao` `@Upsert` (both milestones + all 3 tasks intact after saving), singular `"1 saved output"`, Living Sky Stories 1 & 2, Today celebration sky, Focus ring, Sea-Teal Rest, and Dark Sky Mode (`Progress` + `Story 1` twinkling stars).
+- **Final demo video:** `demo/momentum_demo.mp4` (`49.60s`, `1280×720`, 30 fps, H.264 `yuv420p`, `892 KB`, `+faststart`, SHA-256 `dc4285d07b2ea39f959cf0cd202605f1ebd672dbe5c7b391d347a2b6ff65de56`).
 - **Remaining external gaps:** Instrumented Room tests (`MomentumDatabaseTest`), live Glance widget launcher resize/pin QA, TalkBack/200% font audit, Nothing Phone (3a) physical testing, second launcher, Android 12/13/16 multi-OS matrix, battery profiling, and Google Play Console policy review for `insights`/`assisted`.
